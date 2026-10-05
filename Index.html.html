@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2B1810">
+<title>Beacon Ashram App · Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,700;1,9..144,500&family=Hind:wght@400;500;600;700&family=Tiro+Devanagari+Sanskrit&display=swap" rel="stylesheet">
+<style>
+:root{
+  --maroon:#6B1A2A; --gold:#F3B53F; --cream:#FFF4D6; --ink:#2B1810; --muted:#5A483E; --line:#EAD9AE; --dark:#2B1810;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{background:#E9DFC4;color:var(--ink);font-family:'Hind',system-ui,-apple-system,'Segoe UI',sans-serif;display:flex;justify-content:center;align-items:center;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font-family:inherit;color:inherit}
+a{text-decoration:none}
+.serif{font-family:'Fraunces',Georgia,serif}
+.deva{font-family:'Tiro Devanagari Sanskrit','Noto Serif Devanagari',serif}
+
+.app{
+  --body:15px; --small:13px; --h2:30px; --ct:18px; --btn-h:48px; --btn-f:16px; --btn-r:10px;
+  --sa:20px; --iast:14px; --label:15px; --in-h:48px; --in-f:16px; --area-h:96px;
+  --chip-h:44px; --chip-f:15px; --tip:14px; --seg-h:44px; --seg-f:15px;
+  --pad:20px; --gap:16px; --card-pad:16px; --card-gap:6px; --card-b:1px solid var(--line); --num:32px; --step:48px;
+  width:100%; max-width:430px; height:100vh; height:100dvh;
+  background:var(--cream); display:flex; flex-direction:column; overflow:hidden; position:relative;
+}
+.app.easy{
+  --body:20px; --small:18px; --h2:32px; --ct:23px; --btn-h:64px; --btn-f:21px; --btn-r:14px;
+  --sa:26px; --iast:18px; --label:20px; --in-h:60px; --in-f:20px; --area-h:120px;
+  --chip-h:56px; --chip-f:19px; --tip:17px; --seg-h:52px; --seg-f:17px;
+  --pad:18px; --gap:18px; --card-pad:18px; --card-gap:10px; --card-b:2px solid var(--maroon); --num:44px; --step:64px;
+}
+@media (min-width:600px){
+  .app{height:min(calc(100dvh - 40px),880px);border-radius:28px;box-shadow:0 24px 60px rgba(43,24,16,.28)}
+}
+
+/* demo strip */
+.strip{flex:none;background:var(--dark);color:var(--cream);padding:10px 14px 12px;padding-top:max(10px,env(safe-area-inset-top));display:flex;flex-direction:column;gap:10px}
+.strip-top{display:flex;gap:10px;align-items:flex-start}
+.pill{flex:none;background:var(--gold);color:var(--dark);border-radius:6px;padding:2px 8px;font-size:12px;font-weight:700;letter-spacing:1.5px;margin-top:3px}
+.tip{font-size:var(--tip);line-height:1.4}
+.strip-row{display:flex;gap:8px}
+.seg{flex:1;display:flex;gap:6px}
+.seg button{flex:1;white-space:nowrap;min-height:var(--seg-h);font-size:var(--seg-f);font-weight:600;border-radius:10px;padding:0 6px;background:transparent;color:var(--cream);border:2px solid rgba(255,244,214,.55);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+.help{flex:none;display:flex;align-items:center;gap:6px;min-height:var(--seg-h);font-size:var(--seg-f);font-weight:700;border:none;border-radius:10px;background:var(--cream);color:var(--dark);padding:0 10px;cursor:pointer}
+
+/* content */
+.scroll{flex:1;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.page{display:flex;flex-direction:column;padding:24px var(--pad) 28px;gap:var(--gap)}
+.easy .page{padding-top:20px}
+.h2{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:700;color:var(--maroon);font-size:var(--h2);line-height:1.15}
+.body{font-size:var(--body);line-height:1.47}
+.small{font-size:var(--small);line-height:1.42;color:var(--muted)}
+.eyebrow{font-size:var(--small);font-weight:600;letter-spacing:1.5px;text-transform:uppercase;color:#A8420C}
+.card{background:#fff;border:var(--card-b);border-radius:14px;padding:var(--card-pad);display:flex;flex-direction:column;gap:var(--card-gap)}
+.card.dark{background:var(--maroon);color:var(--cream);border-color:var(--maroon)}
+.card.gold{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+.ct{font-family:'Fraunces',Georgia,serif;font-weight:700;color:var(--maroon);font-size:var(--ct);line-height:1.25}
+.card.dark .ct{color:var(--cream)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:var(--btn-h);font-size:var(--btn-f);font-weight:700;border-radius:var(--btn-r);padding:0 16px;text-align:center;background:var(--maroon);color:var(--cream);border:2px solid var(--maroon);cursor:pointer;width:100%}
+.btn.out{background:#fff;color:var(--maroon)}
+.btn.goldb{background:var(--gold);color:var(--dark);border-color:var(--gold)}
+.btn.ghost{background:transparent;color:var(--gold);border-color:var(--gold)}
+.btn.set{background:#2F6B3A;color:#fff;border-color:#2F6B3A}
+.row{display:flex;gap:10px}
+.row>.btn{flex:1}
+
+/* standard home */
+.hero{background:var(--maroon);color:var(--cream);padding:30px 24px 24px;position:relative;overflow:hidden}
+.hero svg.sun{position:absolute;right:-90px;top:-80px}
+.hero-in{position:relative;display:flex;flex-direction:column;gap:6px}
+.hero h1{margin:0;font-family:'Fraunces',Georgia,serif;font-weight:700;font-size:34px;line-height:1.05}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{min-height:84px;border:none;border-radius:14px;background:#fff;color:var(--ink);text-align:left;padding:14px 16px;display:flex;flex-direction:column;gap:2px;cursor:pointer}
+.tile b{font-family:'Fraunces',Georgia,serif;font-size:17px}
+.tile span{font-size:14px;color:var(--muted)}
+
+/* easy home */
+.hub{box-sizing:border-box;width:100%;display:flex;align-items:center;gap:16px;min-height:76px;padding:0 18px;border-radius:16px;border:2px solid var(--maroon);background:#fff;color:#1A0E08;font-size:22px;font-weight:600;text-align:left;cursor:pointer}
+.hub svg{flex:none;color:var(--maroon)}
+.hub.primary{background:var(--maroon);color:var(--cream)}
+.hub.primary svg{color:var(--cream)}
+.back{width:100%;min-height:64px;display:flex;align-items:center;justify-content:center;gap:10px;border-radius:14px;border:2px solid var(--maroon);background:#fff;color:var(--maroon);font-size:21px;font-weight:700;cursor:pointer}
+
+/* timetable */
+.dayrow{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:0 12px;border-radius:10px;min-height:44px;font-size:var(--body)}
+.easy .dayrow{min-height:56px}
+.dayrow.today{background:var(--gold);color:var(--dark)}
+.dayrow b{font-weight:600}
+
+/* events */
+.tagrow{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.tag{background:var(--cream);color:var(--maroon);border:1px solid var(--maroon);border-radius:20px;padding:2px 10px;font-weight:700;letter-spacing:1px;text-transform:uppercase;font-size:var(--small)}
+
+/* forms */
+.field label,.legend{display:block;font-weight:600;margin-bottom:6px;font-size:var(--label)}
+.in{width:100%;border:2px solid #8A7A70;border-radius:10px;padding:0 12px;background:#fff;color:#1A0E08;min-height:var(--in-h);font-size:var(--in-f)}
+textarea.in{padding:10px 12px;min-height:var(--area-h);resize:vertical}
+.in:focus,.btn:focus-visible,.chip:focus-visible,.hub:focus-visible,.tile:focus-visible,.seg button:focus-visible,.help:focus-visible,.back:focus-visible,.tab:focus-visible{outline:3px solid #1F5FBF;outline-offset:2px}
+fieldset{border:none;margin:0;padding:0}
+legend{padding:0}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border-radius:999px;font-weight:600;min-height:var(--chip-h);font-size:var(--chip-f);padding:0 16px;background:#fff;color:var(--ink);border:2px solid #8A7A70;cursor:pointer}
+.chip[aria-pressed="true"]{background:var(--maroon);color:var(--cream);border-color:var(--maroon)}
+.stepper{display:flex;align-items:center;gap:14px}
+.stepper button{width:var(--step);height:var(--step);border-radius:12px;border:2px solid var(--maroon);background:#fff;color:var(--maroon);font-weight:700;font-size:calc(var(--step) * .45);cursor:pointer}
+.stepper output{min-width:40px;text-align:center;font-family:'Fraunces',Georgia,serif;font-weight:700;color:var(--maroon);font-size:var(--h2)}
+
+/* guide */
+.step{display:flex;gap:14px;align-items:flex-start}
+.num{flex:none;width:var(--num);height:var(--num);border-radius:999px;background:var(--maroon);color:var(--cream);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:calc(var(--num) * .5)}
+
+/* tab bar */
+.tabs{flex:none;background:#fff;border-top:1px solid #E8D9A8;display:flex;padding:6px 4px 10px;padding-bottom:max(10px,env(safe-area-inset-bottom))}
+.tab{flex:1;min-height:52px;border:none;background:transparent;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;color:#6F5F55;font-size:12px;font-weight:600;cursor:pointer}
+.tab[aria-current="page"]{color:var(--maroon)}
+</style>
+</head>
+<body>
+<div id="app" class="app" aria-live="off"></div>
+
+<script>
+(function(){
+'use strict';
+
+/* ---------- data ---------- */
+var VERSES = [
+  { sa:'कर्मण्येवाधिकारस्ते मा फलेषु कदाचन ।<br>मा कर्मफलहेतुर्भूर्मा ते सङ्गोऽस्त्वकर्मणि ॥',
+    iast:'karmaṇy-evādhikāras te mā phaleṣu kadācana<br>mā karma-phala-hetur bhūr mā te saṅgo ’stv akarmaṇi',
+    en:'You have a right to the work, never to its fruits. Do not work for the reward, and do not cling to doing nothing.',
+    hi:'कर्म करने में ही तुम्हारा अधिकार है, फल में कभी नहीं। फल की इच्छा से कर्म मत करो, और अकर्म में भी आसक्त मत हो।',
+    eg:'Cook the meal with love. Whether they praise it is not in your hands.',
+    src:'Bhagavad Gītā 2.47 · भगवद्गीता' },
+  { sa:'योगस्थः कुरु कर्माणि सङ्गं त्यक्त्वा धनञ्जय ।',
+    iast:'yogasthaḥ kuru karmāṇi saṅgaṃ tyaktvā dhanañjaya',
+    en:'Stay steady in yoga, do your work, and let go of attachment, Arjuna.',
+    hi:'हे धनञ्जय, आसक्ति छोड़कर, योग में स्थित होकर कर्म करो।',
+    eg:'Give the task your full attention, then let the result go, like an actor who leaves the costume at the door.',
+    src:'Bhagavad Gītā 2.48 · भगवद्गीता' },
+  { sa:'उद्धरेदात्मनात्मानं नात्मानमवसादयेत् ।',
+    iast:'uddhared ātmanātmānaṃ nātmānam avasādayet',
+    en:'Lift yourself by your own self. Do not let yourself sink.',
+    hi:'अपने द्वारा अपना उद्धार करो, अपने को गिरने मत दो।',
+    eg:'Like getting out of bed on a heavy morning: the first step has to be yours.',
+    src:'Bhagavad Gītā 6.5 · भगवद्गीता' },
+  { sa:'ईशावास्यमिदं सर्वं यत्किञ्च जगत्यां जगत् ।',
+    iast:'īśāvāsyam idaṃ sarvaṃ yat kiñca jagatyāṃ jagat',
+    en:'All this, whatever moves in this moving world, is pervaded by the Lord.',
+    hi:'इस जगत् में जो कुछ भी चलायमान है, वह सब ईश्वर से व्याप्त है।',
+    eg:'Like sunlight in a room: it fills every corner, whether or not we notice it.',
+    src:'Īśā Upaniṣad 1 · ईशोपनिषद्' }
+];
+var HOURS = { Monday:'9:30am – 8pm', Tuesday:'6am – 8pm', Wednesday:'6am – 8pm', Thursday:'6am – 8pm', Friday:'7am – 6pm', Saturday:'7am – 8:30am', Sunday:'6pm – 8pm' };
+var ORDER = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday'];
+var NOTES = {
+  Sunday:'Evening Kīrtana (कीर्तन · devotional singing · भक्ति-गायन). Come and sing.',
+  Saturday:'An early-morning session. Arrive a little early.',
+  Friday:'A shorter day. Meditation runs on weekdays.'
+};
+var EVENTS = [
+  { id:'kirtan', tag:'Weekly', when:'Sunday evenings', title:'Kīrtana · कीर्तन', body:'Devotional singing (bhakti-gāyana · भक्ति-गायन) in the yoga hall.' },
+  { id:'yogaday', tag:'Monthly', when:'Once a month', title:'Monthly Yoga Day', body:'A longer, deeper day of practice. Discussion groups and community events also run through the month.' },
+  { id:'navaratri', tag:'Annual', when:'See calendar', title:'Navaratri · नवरात्रि', body:'Nine nights (नौ रातें) of devotion to the Divine Mother.' },
+  { id:'intensive', tag:'Annual', when:'See calendar', title:'Living Yoga Intensive Week', body:'A week of immersive yoga, meditation and study.' },
+  { id:'residency', tag:'2026', when:'See calendar', title:'Swami Vishveshananda Residency', body:'A visiting residency in the 2026 programme.' },
+  { id:'retreat', tag:'Retreat', when:'See calendar', title:'Ashram day retreats', body:'A day in the ashram rhythm of practice, rest and reflection.' }
+];
+var AREAS = ['Kitchen & meals','Garden','Cleaning & upkeep','Office help','Events & kīrtana set-up','Wherever needed'];
+var TIMES = ['Weekday mornings','Weekday afternoons','Evenings','Weekends'];
+var TYPES = ['Short guest stay','Residential programme','Ashram day retreat'];
+var LENGTHS = ['One day','1–2 nights','3–6 nights','1–2 weeks','Longer'];
+var STEPS = [
+  ['Choose a view','Tap “Standard” or “Easy view” at the top. Easy view has bigger text, bigger buttons and one simple menu.'],
+  ['Move around','Standard: use the bar at the bottom. Easy view: tap a big button on Home, then “Back to Home”.'],
+  ['Home','Today’s yoga hall hours, a verse of the day and shortcuts to everything else.'],
+  ['Class times','Weekly hours with today highlighted, class levels, and a button to book.'],
+  ['Events & reminders','Tap “Remind me” on Kīrtana or any event to see how reminders would work.'],
+  ['Volunteer','Try the seva sign-up: pick how and when you can help, then tap Send.'],
+  ['Plan a stay','Choose a type of stay, a date and the number of guests, then tap Send request.'],
+  ['Wisdom & Visit','Verses in Sanskrit, English and Hindi; the address, directions and a call button.']
+];
+
+/* ---------- icons ---------- */
+function svg(d, size, sw){ return '<svg width="'+(size||24)+'" height="'+(size||24)+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="'+(sw||1.8)+'" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+d+'</svg>'; }
+var IC = {
+  home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/>',
+  clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+  cal:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+  book:'<path d="M4 5a2 2 0 0 1 2-2h13v16H6a2 2 0 0 0-2 2z"/><path d="M4 19V5"/><path d="M9 8h6"/>',
+  pin:'<path d="M12 21s7-6.2 7-11a7 7 0 0 0-14 0c0 4.8 7 11 7 11z"/><circle cx="12" cy="10" r="2.5"/>',
+  heart:'<path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/>',
+  bed:'<path d="M3 18V7M3 13h18v5M21 18v-3a3 3 0 0 0-3-3h-7v1"/><circle cx="7" cy="10.5" r="1.5"/>',
+  phone:'<path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2z"/>',
+  ext:'<path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+  q:'<circle cx="12" cy="12" r="9"/><path d="M9.5 9.5a2.5 2.5 0 1 1 3.5 2.3c-.6.3-1 .9-1 1.6v.6"/><path d="M12 17h.01"/>',
+  left:'<path d="M15 5l-7 7 7 7"/>',
+  bell:'<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10 21a2 2 0 0 0 4 0"/>',
+  check:'<path d="M5 12l5 5 9-10"/>'
+};
+
+/* ---------- state ---------- */
+var S = { tab:'home', v:null, mode:'standard', guide:false, rem:{}, areas:{}, times:{}, sevaSent:false,
+          stayType:TYPES[0], guests:1, arrive:'', len:LENGTHS[1], f:{}, staySent:false };
+try { var saved = localStorage.getItem('beaconView'); if (saved === 'easy' || saved === 'standard') S.mode = saved; } catch(e){}
+
+var app = document.getElementById('app');
+
+function esc(s){ return String(s == null ? '' : s).replace(/[&<>"']/g, function(c){ return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]; }); }
+function today(){
+  var d = 'Monday';
+  try { d = new Date().toLocaleDateString('en-AU', { timeZone:'Australia/Perth', weekday:'long' }); } catch(e){}
+  return HOURS[d] ? d : 'Monday';
+}
+function verseIdx(){
+  if (S.v !== null) return S.v;
+  var now = new Date(); var start = new Date(now.getFullYear(), 0, 0);
+  return Math.floor((now - start) / 86400000) % VERSES.length;
+}
+function E(){ return S.mode === 'easy'; }
+
+/* ---------- pieces ---------- */
+function strip(){
+  var tips = {
+    home: E() ? 'Tap a big button below to open a section.' : 'Tap a tile, or use the bar at the bottom to move around.',
+    timetable:'Today is highlighted. “Book a class” opens the real booking site.',
+    wisdom:'Tap “Next verse” to read another teaching.',
+    events:'Tap “Remind me” on an event. Demo only: nothing is sent.',
+    seva:'Pick how you can help, then tap Send. Demo only: nothing is sent.',
+    stay:'Fill in your stay, then tap Send request. Demo only.',
+    visit:'Tap Directions or Call to use your phone’s maps or dialler.'
+  };
+  var tip = S.guide ? 'You are reading the guide. Tap “Close guide” when you are done.' : tips[S.tab];
+  if (E() && S.tab !== 'home' && !S.guide) tip += ' Tap “Back to Home” to return.';
+  return '<header class="strip">'+
+    '<div class="strip-top"><span class="pill">DEMO</span><div class="tip" role="status">'+tip+'</div></div>'+
+    '<div class="strip-row">'+
+      '<div class="seg" role="group" aria-label="Choose a view">'+
+        '<button id="v-std" data-act="mode" data-arg="standard" aria-pressed="'+(!E())+'">Standard</button>'+
+        '<button id="v-easy" data-act="mode" data-arg="easy" aria-pressed="'+E()+'">Easy view</button>'+
+      '</div>'+
+      '<button id="help" class="help" data-act="guide">'+svg(IC.q,20,2)+(S.guide ? 'Close guide' : 'How to use')+'</button>'+
+    '</div></header>';
+}
+
+function verseCard(dark){
+  var v = VERSES[verseIdx()];
+  if (!dark) {
+    return '<div class="card"><div class="eyebrow">Verse of the day · śloka · श्लोक</div>'+
+      '<div class="deva" style="font-size:var(--sa);line-height:1.55;color:var(--maroon)">'+v.sa+'</div>'+
+      '<div class="serif" style="font-style:italic;font-size:var(--iast);line-height:1.45">'+v.iast+'</div>'+
+      '<div class="body"><b>English:</b> '+v.en+'</div>'+
+      '<div class="body"><b>हिन्दी:</b> '+v.hi+'</div>'+
+      '<div class="small">'+v.src+'</div>'+
+      '<div><button class="btn out" style="width:auto;padding:0 18px" data-act="next" id="nv1">Next verse</button></div></div>';
+  }
+  return '<div class="card dark"><div class="eyebrow" style="color:var(--gold)">'+v.src+'</div>'+
+    '<div class="deva" style="font-size:var(--sa);line-height:1.55">'+v.sa+'</div>'+
+    '<div class="serif" style="font-style:italic;font-size:var(--iast);line-height:1.45;color:#F3E3B8">'+v.iast+'</div>'+
+    '<div class="body"><b>English:</b> '+v.en+'</div>'+
+    '<div class="body"><b>हिन्दी:</b> '+v.hi+'</div>'+
+    '<div class="body" style="background:rgba(255,244,214,.12);border-radius:10px;padding:10px 12px"><b>Everyday:</b> '+v.eg+'</div>'+
+    '<div class="row" style="margin-top:4px"><button id="pv" class="btn ghost" data-act="prev">Previous</button><button id="nv" class="btn goldb" data-act="next">Next verse</button></div></div>';
+}
+
+function homeStd(){
+  var d = today();
+  return '<div class="hero"><svg class="sun" width="260" height="260" viewBox="0 0 260 260" fill="none" aria-hidden="true">'+
+      '<circle cx="130" cy="130" r="120" stroke="#F3B53F" stroke-width="2" opacity=".5"/><circle cx="130" cy="130" r="90" stroke="#F3B53F" stroke-width="2" opacity=".7"/><circle cx="130" cy="130" r="60" fill="#F3B53F"/></svg>'+
+    '<div class="hero-in"><div style="font-size:13px;font-weight:600;letter-spacing:3px;text-transform:uppercase;color:var(--gold)">Sivananda Ashram</div>'+
+    '<h1>Beacon Yoga Centre</h1><div style="font-size:15px;opacity:.9">Beaconsfield, Fremantle · since 1976</div>'+
+    '<div class="serif" style="margin-top:12px;font-style:italic;font-size:16px;color:var(--gold)">Serve · Love · Give · Purify · Meditate · Realise</div></div></div>'+
+  '<div class="page" style="padding-top:16px">'+
+    '<div class="card gold"><div style="font-size:13px;font-weight:600;letter-spacing:2px;text-transform:uppercase">Today · '+d+'</div>'+
+      '<div class="serif" style="font-weight:700;font-size:24px">Yoga hall '+HOURS[d]+'</div>'+
+      '<div class="body">'+(NOTES[d] || 'Meditation runs on weekdays. See Class times for details.')+'</div>'+
+      '<a class="btn" style="margin-top:8px" href="https://beaconyogacentre.punchpass.com/classes" target="_blank" rel="noopener">Book a class</a></div>'+
+    verseCard(false)+
+    '<div class="tiles">'+
+      tile('timetable','Classes','Hours &amp; levels')+tile('events','Events','Set reminders')+
+      tile('seva','Volunteer','Sign up for seva')+tile('stay','Plan a stay','Guests &amp; retreats')+
+      tile('wisdom','Wisdom','Verses &amp; yogas')+tile('visit','Visit','Address &amp; call')+
+    '</div></div>';
+}
+function tile(k,t,s){ return '<button id="t-'+k+'" class="tile" data-act="go" data-arg="'+k+'"><b>'+t+'</b><span>'+s+'</span></button>'; }
+
+function homeEasy(){
+  var d = today();
+  function hub(k,ic,label){ return '<button id="h-'+k+'" class="hub" data-act="go" data-arg="'+k+'">'+svg(ic,30,2)+label+'</button>'; }
+  return '<div class="page">'+
+    '<div><div style="font-size:17px;font-weight:600;letter-spacing:1px;text-transform:uppercase;color:#8A3A10">Sivananda Ashram</div>'+
+    '<h1 class="h2" style="font-size:32px">Beacon Yoga Centre</h1></div>'+
+    '<div class="card gold" style="border-radius:16px"><div style="font-size:20px;font-weight:600">Today is '+d+'</div>'+
+      '<div class="serif" style="font-weight:700;font-size:27px;line-height:1.2">Yoga hall open '+HOURS[d]+'</div>'+
+      '<div style="font-size:19px;line-height:1.45">'+(NOTES[d] || 'Meditation runs on weekdays. See Class times for details.')+'</div></div>'+
+    '<a class="hub primary" href="https://beaconyogacentre.punchpass.com/classes" target="_blank" rel="noopener">'+svg(IC.ext,30,2)+'Book a class</a>'+
+    hub('timetable',IC.clock,'Class times')+
+    hub('events',IC.cal,'Events &amp; reminders')+
+    hub('wisdom',IC.book,'Verse of the day')+
+    hub('seva',IC.heart,'Volunteer (seva)')+
+    hub('stay',IC.bed,'Plan a stay')+
+    hub('visit',IC.pin,'Find us')+
+    '<a class="hub" href="tel:+61893359339">'+svg(IC.phone,30,2)+'Call the ashram</a>'+
+  '</div>';
+}
+
+function timetable(){
+  var d = today();
+  var rows = ORDER.map(function(x){
+    return '<div class="dayrow'+(x===d?' today':'')+'"><b>'+x+(x===d?' (today)':'')+'</b><span>'+HOURS[x]+'</span></div>';
+  }).join('');
+  return '<div class="page"><h2 class="h2">Class times</h2>'+
+    '<a class="btn" href="https://beaconyogacentre.punchpass.com/classes" target="_blank" rel="noopener">Book a class</a>'+
+    '<div class="card"><div class="eyebrow">Yoga hall hours</div>'+rows+'</div>'+
+    '<div class="ct">Choose your level</div>'+
+    '<div class="card"><div class="body"><b>Gentle</b> · no experience needed</div></div>'+
+    '<div class="card"><div class="body"><b>General</b> · some knowledge of yoga postures (āsana · आसन · posture · मुद्रा) needed</div></div>'+
+    '<div class="card"><div class="body"><b>Stronger</b> · for experienced students</div></div>'+
+    '<div class="body">Classes run 1.5 hours (the Wednesday 6am class is 1.25 hours) and start on time, so please arrive early. Meditation (dhyāna · ध्यान · meditation · ध्यान) runs on weekdays.</div>'+
+    '<a class="btn out" href="https://www.beaconyogacentre.com/yoga-timetable" target="_blank" rel="noopener">Full class timetable</a>'+
+    '<a class="btn out" href="https://beaconyogacentre.punchpass.com/passes" target="_blank" rel="noopener">Class passes</a>'+
+    '<a class="btn out" href="https://www.beaconyogacentre.com/yoga-class-fees-perth-fremantle" target="_blank" rel="noopener">Class fees</a>'+
+    '<div class="small">Hours are taken from the centre’s website. Please check with the office (Mon–Fri 9am–3pm) before travelling.</div></div>';
+}
+
+function wisdom(){
+  function y(a,b){ return '<div class="card"><div class="body">'+a+' · '+b+'</div></div>'; }
+  return '<div class="page"><h2 class="h2">Wisdom</h2>'+verseCard(true)+
+    '<div class="ct">The five yogas taught here</div>'+
+    y('<b>Haṭha</b> हठ','physical discipline · शारीरिक साधना')+
+    y('<b>Jñāna</b> ज्ञान','wisdom · ज्ञान')+
+    y('<b>Karma</b> कर्म','selfless action · निःस्वार्थ कर्म')+
+    y('<b>Rāja</b> राज','the royal path of meditation · ध्यान का राजमार्ग')+
+    y('<b>Bhakti</b> भक्ति','devotion · भक्ति (Kīrtana on Sunday evenings)')+
+    '<div class="ct">Learn more online</div>'+
+    '<div class="body">Guided meditation audio, Sanskrit chanting, wisdom talks (audio, video and live-stream), free Venkatesananda books, a Tattwa Bodha (तत्त्वबोध · knowledge of the Real · सत्य का बोध) introduction course and a spiritual library.</div>'+
+    '<a class="btn out" href="https://www.beaconyogacentre.com" target="_blank" rel="noopener">Open the centre’s website</a></div>';
+}
+
+function events(){
+  var n = Object.keys(S.rem).filter(function(k){ return S.rem[k]; }).length;
+  var remText = n === 0 ? 'No reminders yet. Tap “Remind me” on any event.' : (n === 1 ? '1 reminder set.' : n + ' reminders set.');
+  var list = EVENTS.map(function(e){
+    var on = !!S.rem[e.id];
+    return '<div class="card"><div class="tagrow"><span class="tag">'+e.tag+'</span><span class="small" style="font-weight:600">'+e.when+'</span></div>'+
+      '<div class="ct">'+e.title+'</div><div class="body">'+e.body+'</div>'+
+      '<button id="r-'+e.id+'" class="btn '+(on?'set':'out')+'" style="margin-top:6px" data-act="rem" data-arg="'+e.id+'" aria-pressed="'+on+'">'+
+        (on ? svg(IC.check,22,2.5)+'Reminder set' : 'Remind me')+'</button></div>';
+  }).join('');
+  return '<div class="page"><h2 class="h2">Events &amp; reminders</h2>'+
+    '<div class="card gold" style="flex-direction:row;align-items:center;gap:12px">'+svg(IC.bell,28,2)+'<div class="body" style="font-weight:600" role="status">'+remText+'</div></div>'+
+    list+
+    '<a class="btn" href="https://www.beaconyogacentre.com/ashram-program-planner-calendar-perth-fremantle" target="_blank" rel="noopener">2026 events calendar</a>'+
+    '<div class="small">Demo only: reminders are not sent. Dates change each year, so check the calendar.</div></div>';
+}
+
+function chips(list, key){
+  return '<div class="chips">'+list.map(function(x,i){
+    var on = !!S[key][x];
+    return '<button id="c-'+key+'-'+i+'" class="chip" data-act="chip" data-arg="'+key+'|'+i+'" aria-pressed="'+on+'">'+esc(x)+'</button>';
+  }).join('')+'</div>';
+}
+function field(id, label, type, ac){
+  return '<div class="field"><label for="'+id+'">'+label+'</label>'+
+    (type === 'area'
+      ? '<textarea id="'+id+'" class="in" rows="3" data-f="'+id+'">'+esc(S.f[id])+'</textarea>'
+      : '<input id="'+id+'" class="in" type="text" autocomplete="'+ac+'" data-f="'+id+'" value="'+esc(S.f[id])+'">')+
+    '</div>';
+}
+function picked(o){ return Object.keys(o).filter(function(k){ return o[k]; }); }
+
+function seva(){
+  var head = '<div class="page"><h2 class="h2">Volunteer</h2>'+
+    '<div class="body">Seva (सेवा · selfless service · निःस्वार्थ सेवा) is at the heart of ashram life. Tell the office how you would like to help.</div>';
+  if (S.sevaSent) {
+    var a = picked(S.areas), t = picked(S.times);
+    return head + '<div class="card dark"><div class="ct">Thank you</div>'+
+      '<div class="body">In the real app, your offer to help with '+esc(a.length ? a.join(', ').toLowerCase() : 'wherever you are needed')+
+      ' ('+esc(t.length ? t.join(', ').toLowerCase() : 'any time')+') would go to the ashram office. Demo only: nothing was sent.</div>'+
+      '<button id="sr" class="btn goldb" style="margin-top:6px" data-act="sevaReset">Start again</button></div></div>';
+  }
+  return head +
+    field('seva-name','Your name','text','name')+
+    field('seva-contact','Phone or email','text','email')+
+    '<fieldset><legend class="legend">How would you like to help?</legend>'+chips(AREAS,'areas')+'</fieldset>'+
+    '<fieldset><legend class="legend">When are you free?</legend>'+chips(TIMES,'times')+'</fieldset>'+
+    field('seva-note','Anything else? (optional)','area')+
+    '<button id="ss" class="btn" data-act="sevaSend">Send to the office</button>'+
+    '<div class="small">Demo only: nothing is sent.</div></div>';
+}
+
+function stay(){
+  var head = '<div class="page"><h2 class="h2">Plan a stay</h2>'+
+    '<div class="body">Guest rooms for short stays, a residential programme for a longer yogic life, and ashram day retreats.</div>';
+  if (S.staySent) {
+    var when = 'a date to be confirmed';
+    if (S.arrive) { try { when = new Date(S.arrive + 'T00:00:00').toLocaleDateString('en-AU', { weekday:'long', day:'numeric', month:'long', year:'numeric' }); } catch(e){ when = S.arrive; } }
+    return head + '<div class="card dark"><div class="ct">Request ready</div>'+
+      '<div class="body">A '+esc(S.stayType.toLowerCase())+' for '+S.guests+(S.guests===1?' guest':' guests')+' ('+esc(S.len)+'), arriving '+esc(when)+'.</div>'+
+      '<div class="body">In the real app, this would go to the ashram office, who would reply to confirm. Demo only: nothing was sent.</div>'+
+      '<button id="sty-r" class="btn goldb" style="margin-top:6px" data-act="stayReset">Start again</button></div></div>';
+  }
+  var types = '<div class="chips">'+TYPES.map(function(x,i){
+    return '<button id="ty-'+i+'" class="chip" data-act="type" data-arg="'+i+'" aria-pressed="'+(S.stayType===x)+'">'+x+'</button>';
+  }).join('')+'</div>';
+  var opts = LENGTHS.map(function(x){ return '<option'+(S.len===x?' selected':'')+'>'+x+'</option>'; }).join('');
+  return head +
+    '<fieldset><legend class="legend">Type of stay</legend>'+types+'</fieldset>'+
+    '<div class="field"><label for="stay-arrive">Arrival date</label><input id="stay-arrive" class="in" type="date" value="'+esc(S.arrive)+'"></div>'+
+    '<div class="field"><label for="stay-len">How long?</label><select id="stay-len" class="in">'+opts+'</select></div>'+
+    '<div class="field"><div class="legend" id="g-lbl">Number of guests</div>'+
+      '<div class="stepper" role="group" aria-labelledby="g-lbl">'+
+        '<button id="g-dec" data-act="dec" aria-label="Fewer guests">−</button>'+
+        '<output aria-live="polite">'+S.guests+'</output>'+
+        '<button id="g-inc" data-act="inc" aria-label="More guests">+</button></div></div>'+
+    field('stay-name','Your name','text','name')+
+    field('stay-contact','Phone or email','text','email')+
+    field('stay-note','Questions or needs (optional)','area')+
+    '<button id="sts" class="btn" data-act="staySend">Send request</button>'+
+    '<div class="small">Demo only: nothing is sent or booked.</div></div>';
+}
+
+function visit(){
+  return '<div class="page"><h2 class="h2">Visit</h2>'+
+    '<div class="card"><div class="ct">Sivananda Ashram Beacon Yoga Centre</div>'+
+      '<div class="body">151 South Street, Beaconsfield<br>Fremantle, Western Australia</div>'+
+      '<div class="body">Office: Mon–Fri 9am–3pm</div>'+
+      '<a class="btn" style="margin-top:6px" href="https://maps.google.com/?q=151+South+Street+Beaconsfield+WA" target="_blank" rel="noopener">Directions</a>'+
+      '<a class="btn out" href="tel:+61893359339">Call (08) 9335 9339</a></div>'+
+    '<div class="card"><div class="ct">Stay at the ashram</div>'+
+      '<div class="body">Half an acre in Beaconsfield, with a meditation hall, a library and residential buildings.</div>'+
+      '<button id="vs" class="btn out" style="margin-top:6px" data-act="go" data-arg="stay">Plan a stay</button></div>'+
+    '<div class="card"><div class="ct">Seva · सेवा</div>'+
+      '<div class="body">The karma yoga programme welcomes volunteers to serve the ashram community.</div>'+
+      '<button id="vv" class="btn out" style="margin-top:6px" data-act="go" data-arg="seva">Volunteer</button></div>'+
+    '<div class="card"><div class="ct">Follow along</div>'+
+      '<div class="body">Instagram @beaconyogacentre<br>Facebook @beaconyoga<br>YouTube @beaconadmin379</div></div>'+
+    '<div class="card dark"><div class="deva" style="font-size:var(--sa)">ॐ शान्तिः शान्तिः शान्तिः</div>'+
+      '<div style="font-size:var(--small)">Om śāntiḥ · Om, peace, peace, peace · ॐ शांति, शांति, शांति</div></div></div>';
+}
+
+function guide(){
+  return '<div class="page"><h2 class="h2">How to use this demo</h2>'+
+    '<div class="body">This is a preview of an app for Sivananda Ashram Beacon Yoga Centre. Nothing you type is saved or sent, and nothing is booked. Buttons such as “Book a class” open the centre’s real website.</div>'+
+    STEPS.map(function(s,i){
+      return '<div class="card step"><div class="num">'+(i+1)+'</div><div style="display:flex;flex-direction:column;gap:2px;min-width:0"><div class="ct">'+s[0]+'</div><div class="body">'+s[1]+'</div></div></div>';
+    }).join('')+
+    '<div class="card dark"><div class="ct">What to look for</div><div class="body">Is the text easy to read? Is anything missing or wrong? Which view suits residents and visitors best? Please share your thoughts with the person who sent you this.</div></div>'+
+    '<button id="gc" class="btn" data-act="guide">Close guide</button></div>';
+}
+
+function tabs(){
+  function t(k, ic, label){
+    var cur = S.tab === k || (k === 'visit' && (S.tab === 'seva' || S.tab === 'stay'));
+    return '<button id="tab-'+k+'" class="tab" data-act="go" data-arg="'+k+'"'+(cur && !S.guide ? ' aria-current="page"' : '')+'>'+svg(ic,24)+label+'</button>';
+  }
+  return '<nav class="tabs" aria-label="Main">'+t('home',IC.home,'Home')+t('timetable',IC.clock,'Classes')+t('events',IC.cal,'Events')+t('wisdom',IC.book,'Wisdom')+t('visit',IC.pin,'Visit')+'</nav>';
+}
+
+function content(){
+  var back = (E() && S.tab !== 'home' && !S.guide)
+    ? '<div style="padding:16px 18px 0"><button id="back" class="back" data-act="go" data-arg="home">'+svg(IC.left,26,2.2)+'Back to Home</button></div>' : '';
+  if (S.guide) return guide();
+  var map = { timetable:timetable, wisdom:wisdom, events:events, seva:seva, stay:stay, visit:visit };
+  if (S.tab === 'home') return E() ? homeEasy() : homeStd();
+  return back + map[S.tab]();
+}
+
+/* ---------- render ---------- */
+function render(toTop){
+  var sc = document.getElementById('scroll');
+  var y = sc ? sc.scrollTop : 0;
+  var focusId = document.activeElement && document.activeElement.id;
+  app.className = 'app' + (E() ? ' easy' : '');
+  app.innerHTML = strip() + '<main id="scroll" class="scroll">' + content() + '</main>' + (E() ? '' : tabs());
+  var nsc = document.getElementById('scroll');
+  nsc.scrollTop = toTop ? 0 : y;
+  if (focusId && !toTop) { var el = document.getElementById(focusId); if (el) { try { el.focus({ preventScroll:true }); } catch(e){ el.focus(); } } }
+}
+
+var ACTS = {
+  go: function(k){ S.tab = k; S.guide = false; render(true); },
+  mode: function(m){ S.mode = m; try { localStorage.setItem('beaconView', m); } catch(e){} render(true); },
+  guide: function(){ S.guide = !S.guide; render(true); },
+  next: function(){ S.v = (verseIdx() + 1) % VERSES.length; render(); },
+  prev: function(){ S.v = (verseIdx() + VERSES.length - 1) % VERSES.length; render(); },
+  rem: function(id){ S.rem[id] = !S.rem[id]; render(); },
+  chip: function(arg){ var p = arg.split('|'); var list = p[0] === 'areas' ? AREAS : TIMES; var x = list[+p[1]]; S[p[0]][x] = !S[p[0]][x]; render(); },
+  type: function(i){ S.stayType = TYPES[+i]; render(); },
+  inc: function(){ S.guests = Math.min(10, S.guests + 1); render(); },
+  dec: function(){ S.guests = Math.max(1, S.guests - 1); render(); },
+  sevaSend: function(){ S.sevaSent = true; render(true); },
+  sevaReset: function(){ S.sevaSent = false; S.areas = {}; S.times = {}; ['seva-name','seva-contact','seva-note'].forEach(function(k){ delete S.f[k]; }); render(true); },
+  staySend: function(){ S.staySent = true; render(true); },
+  stayReset: function(){ S.staySent = false; S.guests = 1; S.arrive = ''; S.stayType = TYPES[0]; S.len = LENGTHS[1]; ['stay-name','stay-contact','stay-note'].forEach(function(k){ delete S.f[k]; }); render(true); }
+};
+
+app.addEventListener('click', function(e){
+  var b = e.target.closest('[data-act]');
+  if (!b) return;
+  var fn = ACTS[b.getAttribute('data-act')];
+  if (fn) fn(b.getAttribute('data-arg'));
+});
+function onField(e){
+  var t = e.target;
+  if (t.hasAttribute('data-f')) S.f[t.getAttribute('data-f')] = t.value;
+  if (t.id === 'stay-arrive') S.arrive = t.value;
+  if (t.id === 'stay-len') S.len = t.value;
+}
+app.addEventListener('input', onField);
+app.addEventListener('change', onField);
+
+render(true);
+})();
+</script>
+</body>
+</html>

@@ -4,10 +4,13 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
-<meta name="theme-color" content="#10262f">
-<title>Carpet job: Beaconsfield Yoga Centre</title>
-<meta property="og:title" content="Carpet job: Beaconsfield Yoga Centre">
+<meta name="theme-color" content="#ffffff">
+<title>Bhairavi Enterprise: Beaconsfield carpet job</title>
+<link rel="icon" href="icon.png">
+<link rel="apple-touch-icon" href="touch.png">
+<meta property="og:title" content="Bhairavi Enterprise: Beaconsfield carpet job">
 <meta property="og:description" content="Tap a room to update it. Everyone sees it live.">
+<meta property="og:image" content="https://2020devangpatel.github.io/byc-ashram-app/carpet-job/preview.png">
 <style>
 :root{--ink:#10262f;--soft:#52656e;--page:#e9eef0;--card:#fff;--line:#d3dcdf;--done:#0b7a4b;--doing:#f2b233;--late:#ff9a7a;--ok:#7fe0b0}
 *{box-sizing:border-box}
@@ -17,9 +20,13 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 :focus-visible{outline:3px solid #2f8fd0;outline-offset:2px}
 [hidden]{display:none!important}
 .wrap{max-width:680px;margin:0 auto;padding:0 16px}
+.brand{background:#fff;padding:10px 0}
+.brand .wrap{display:flex;align-items:center;gap:14px}
+.brand img{height:84px;width:auto;flex:none}
+.brand b{display:block;font-size:21px;line-height:1.15;letter-spacing:-.01em}
+.brand h1{font-size:15px;font-weight:400;color:var(--soft);margin:4px 0 0}
 .top{background:var(--ink);color:#fff;padding:18px 0 22px}
-.top h1{font-size:17px;font-weight:600;margin:0;color:#c9d8dd}
-.clock{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:14px 0 18px}
+.clock{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:0 0 18px}
 .big{font-size:clamp(42px,13vw,60px);line-height:1;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
 .cap{color:#c9d8dd;font-size:15px;margin-top:6px}
 .pct{text-align:right}
@@ -68,8 +75,12 @@ form button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background
 </style>
 </head>
 <body>
-<header class="top"><div class="wrap">
-  <h1>Beaconsfield Yoga Centre carpet clean</h1>
+<header>
+<div class="brand"><div class="wrap">
+  <img src="logo.png" alt="Bhairavi Enterprise logo" width="336" height="329">
+  <div><b>Bhairavi Enterprise</b><h1>Carpet cleaning at Beaconsfield Yoga Centre</h1></div>
+</div></div>
+<div class="top"><div class="wrap">
   <div class="clock">
     <div><div class="big" id="left">–</div><div class="cap" id="dueCap">until machines are due back</div></div>
     <div class="pct"><div class="big" id="pct">–</div><div class="cap">of jobs done</div></div>
@@ -83,7 +94,7 @@ form button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background
     <div><b id="nDoing">–</b><span>in progress</span></div>
     <div><b id="nArea">–</b><span>m² carpet left</span></div>
   </div>
-</div></header>
+</div></div></header>
 
 <div class="bar"><div class="wrap">
   <div class="filters" id="filters">
@@ -116,7 +127,7 @@ let tasks=[], job=null, filter='all', lastOk=0, failed=false, flushing=false, ed
 let pending={}; try{pending=JSON.parse(localStorage.getItem('carpet-pending'))||{}}catch{}
 const keep=()=>{try{localStorage.setItem('carpet-pending',JSON.stringify(pending))}catch{}};
 const now=()=>Date.now();
-const clock=t=>new Date(t).toLocaleTimeString('en-AU',{timeZone:TZ,hour:'numeric',minute:'2-digit'});
+const clock=t=>new Date(t).toLocaleTimeString('en-AU',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).replace(/\s/g,'\u00a0');
 const hhmm=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
 const dur=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return m<60?m+'m':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
 const jobs=n=>n+(n===1?' job':' jobs');
@@ -198,7 +209,7 @@ function dash(){
   $('need').textContent=!f.remain?'Time to return the machines.':f.left>0?'Finish one job every '+dur(f.left/f.remain)+' to make it':'';
   $('nLeft').textContent=f.remain; $('nDoing').textContent=f.doing; $('nArea').textContent=f.area;
   const names=s=>tasks.filter(t=>status(t)===s).map(t=>t.name).join(', ');
-  const lines=['*Carpet cleaning: Beaconsfield Yoga Centre*','Update at '+clock(now()),'',f.done+' of '+f.n+' jobs done ('+f.pct+'%)'];
+  const lines=['*Bhairavi Enterprise*','Carpet cleaning at Beaconsfield Yoga Centre','Update at '+clock(now()),'',f.done+' of '+f.n+' jobs done ('+f.pct+'%)'];
   if(f.done) lines.push('','Done: '+names('done'));
   if(f.doing) lines.push('','In progress: '+names('doing'));
   if(f.remain-f.doing) lines.push('','Still to do: '+names('todo'));

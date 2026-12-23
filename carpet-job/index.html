@@ -2,6 +2,8 @@
 <html lang="en-AU">
 <head>
 <meta charset="utf-8">
+<!-- Change this on every publish. Open pages compare it and reload themselves. -->
+<meta name="build" content="2026-12-23-5">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
@@ -248,6 +250,26 @@ $('times').onsubmit=async e=>{
     if(!r.length) throw 0; edits++; job=r[0]; paint(); $('msg').textContent='Return time saved for everyone.';
   }catch{$('msg').textContent='Couldn’t save the time. Check your signal and try again.'}
 };
+// Pick up a newly published page without anyone resending the link.
+const BUILD=document.querySelector('meta[name=build]').content;
+let checked=0;
+async function checkBuild(){
+  if(document.hidden||Date.now()-checked<20000) return;
+  checked=Date.now();
+  try{
+    // 'reload' skips the phone's saved copy and replaces it, so the reload below shows the new page.
+    const r=await fetch(location.pathname+location.search,{cache:'reload'}); if(!r.ok) return;
+    const next=(await r.text()).match(/<meta name="build" content="([^"]+)"/)?.[1];
+    if(!next||next===BUILD) return;
+    if(document.activeElement?.matches('select,input')||flushing) {checked=0; return}
+    // Never reload more than once for the same version, so a slow server can't cause a loop.
+    if(sessionStorage.getItem('carpet-build')===next) return;
+    sessionStorage.setItem('carpet-build',next); location.reload();
+  }catch{}
+}
+setInterval(checkBuild,30000);
+document.addEventListener('visibilitychange',checkBuild);
+checkBuild();
 setInterval(dash,15000);
 loop();
 </script>

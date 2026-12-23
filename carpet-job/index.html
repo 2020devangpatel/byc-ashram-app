@@ -12,7 +12,7 @@
 <meta property="og:description" content="Tap a room to update it. Everyone sees it live.">
 <meta property="og:image" content="https://2020devangpatel.github.io/byc-ashram-app/carpet-job/preview.png">
 <style>
-:root{--ink:#10262f;--soft:#52656e;--page:#e9eef0;--card:#fff;--line:#d3dcdf;--done:#0b7a4b;--doing:#f2b233;--late:#ff9a7a;--ok:#7fe0b0}
+:root{--ink:#10262f;--soft:#52656e;--page:#e9eef0;--card:#fff;--line:#d3dcdf;--done:#0b7a4b;--doing:#f2b233}
 *{box-sizing:border-box}
 body{margin:0;background:var(--page);color:var(--ink);font:16px/1.35 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;font-variant-numeric:tabular-nums;-webkit-text-size-adjust:100%}
 button,input{font:inherit;color:inherit}
@@ -26,18 +26,10 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 .brand b{display:block;font-size:21px;line-height:1.15;letter-spacing:-.01em}
 .brand h1{font-size:15px;font-weight:400;color:var(--soft);margin:4px 0 0}
 .top{background:var(--ink);color:#fff;padding:18px 0 22px}
-.clock{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin:0 0 18px}
+.clock{display:flex;justify-content:space-between;align-items:flex-start;gap:16px}
 .big{font-size:clamp(42px,13vw,60px);line-height:1;font-weight:700;letter-spacing:-.03em;white-space:nowrap}
 .cap{color:#c9d8dd;font-size:15px;margin-top:6px}
-.pct{text-align:right}
-.track{position:relative;height:22px;border-radius:6px;background:#2b444e}
-.fill{position:absolute;inset:0 auto 0 0;border-radius:6px;background:var(--ok);width:0;transition:width .4s}
-.mark{position:absolute;top:-5px;bottom:-5px;width:4px;margin-left:-2px;border-radius:2px;background:#fff;box-shadow:0 0 0 2px var(--ink)}
-.key{font-size:14px;color:#c9d8dd;margin-top:10px}
-.pace{font-size:20px;font-weight:650;margin:16px 0 2px}
-.pace.good{color:var(--ok)}.pace.bad{color:var(--late)}
-.nums{display:flex;gap:28px;margin-top:16px;padding-top:14px;border-top:1px solid #2b444e}
-.nums b{display:block;font-size:24px;line-height:1.1}.nums span{font-size:14px;color:#c9d8dd}
+.pct{text-align:right;flex:none}
 .bar{position:sticky;top:0;z-index:3;background:var(--page);border-bottom:1px solid var(--line);padding:8px 0}
 .bar .wrap{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .filters{display:flex;gap:6px}
@@ -48,11 +40,14 @@ button{cursor:pointer;touch-action:manipulation;-webkit-tap-highlight-color:tran
 h2{font-size:18px;margin:22px 0 8px;display:flex;justify-content:space-between;align-items:baseline}
 h2 span{font-size:15px;font-weight:400;color:var(--soft)}
 ul{list-style:none;margin:0;padding:0;background:var(--card);border-radius:10px;overflow:hidden}
-li{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 10px 9px 14px;border-top:1px solid var(--line)}
+li{padding:11px 12px 12px 14px;border-top:1px solid var(--line)}
 li:first-child{border-top:0}
-.who{min-width:0;flex:1}
+.who{display:flex;justify-content:space-between;align-items:baseline;gap:12px;margin-bottom:8px}
+.set{display:flex;gap:10px}
+select{flex:1;min-width:0;min-height:48px;font:inherit;font-size:16px;color:var(--ink);background:#fff;border:1px solid #b7c4c9;border-radius:9px;padding:0 8px}
+select.none{color:var(--soft)}
 .name{font-weight:600;overflow-wrap:break-word}
-.sub{font-size:14px;color:var(--soft)}
+.sub{font-size:14px;color:var(--soft);white-space:nowrap}
 li.done .name{color:var(--soft)}
 .seg{display:flex;flex:none;border:1px solid #b7c4c9;border-radius:9px;overflow:hidden}
 .seg button{border:0;border-left:1px solid #b7c4c9;background:#fff;min-width:58px;min-height:48px;padding:0 8px;font-size:15px}
@@ -71,7 +66,6 @@ input{display:block;font-size:17px;color:var(--ink);min-height:48px;padding:0 10
 form button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--ink);color:#fff}
 #msg{flex-basis:100%;margin:0;font-size:15px}
 .load{padding:36px 0;color:var(--soft)}
-@media (prefers-reduced-motion:reduce){.fill{transition:none}}
 </style>
 </head>
 <body>
@@ -83,16 +77,7 @@ form button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background
 <div class="top"><div class="wrap">
   <div class="clock">
     <div><div class="big" id="left">–</div><div class="cap" id="dueCap">until machines are due back</div></div>
-    <div class="pct"><div class="big" id="pct">–</div><div class="cap">of jobs done</div></div>
-  </div>
-  <div class="track" role="img" id="track" aria-label="Progress"><div class="fill" id="fill"></div><div class="mark" id="mark" hidden></div></div>
-  <div class="key">White line: where you should be by now</div>
-  <div class="pace" id="pace">&nbsp;</div>
-  <div class="cap" id="need">&nbsp;</div>
-  <div class="nums">
-    <div><b id="nLeft">–</b><span>jobs left</span></div>
-    <div><b id="nDoing">–</b><span>in progress</span></div>
-    <div><b id="nArea">–</b><span>m² carpet left</span></div>
+    <div class="pct"><div class="big" id="nLeft">–</div><div class="cap" id="nCap">jobs left</div></div>
   </div>
 </div></div></header>
 
@@ -107,11 +92,10 @@ form button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background
   <div id="list"><p class="load">Loading the job list…</p></div>
   <div class="foot">
     <a class="send" id="send" href="https://wa.me/" target="_blank" rel="noopener">Send progress on WhatsApp</a>
-    <details><summary>Change start or finish time</summary>
+    <details><summary>Change the return time</summary>
       <form id="times">
-        <label>Started<input type="time" id="tStart" required></label>
         <label>Machines due back<input type="time" id="tDue" required></label>
-        <button>Save times</button><p id="msg" role="status"></p>
+        <button>Save time</button><p id="msg" role="status"></p>
       </form>
     </details>
   </div>
@@ -119,19 +103,21 @@ form button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background
 
 <script>
 // The publishable key is meant to be public. Database rules let it read the list and
-// change only a job's status and the two times, nothing else.
+// change only a job's status, who did it, and the times, nothing else.
 const API='https://nsmmxuqwmxsjhirskmfb.supabase.co/rest/v1/', KEY='sb_publishable_Ucc5AfcXwwrE3X5CMI3eIg_rTjzSzQ8';
 const TZ='Australia/Perth', $=id=>document.getElementById(id);
+const TEAM=['Greta','Elisa','Hayden'];
 const LABEL={todo:'To do',doing:'Doing',done:'Done'};
 let tasks=[], job=null, filter='all', lastOk=0, failed=false, flushing=false, edits=0;
 let pending={}; try{pending=JSON.parse(localStorage.getItem('carpet-pending'))||{}}catch{}
+for(const id in pending) if(typeof pending[id]==='string') pending[id]={status:pending[id]};
 const keep=()=>{try{localStorage.setItem('carpet-pending',JSON.stringify(pending))}catch{}};
 const now=()=>Date.now();
 const clock=t=>new Date(t).toLocaleTimeString('en-AU',{timeZone:TZ,hour:'numeric',minute:'2-digit'}).replace(/\s/g,'\u00a0');
 const hhmm=t=>new Date(t).toLocaleTimeString('en-GB',{timeZone:TZ,hour:'2-digit',minute:'2-digit'});
 const dur=ms=>{const m=Math.max(0,Math.floor(ms/6e4));return m<60?m+'m':Math.floor(m/60)+'h '+String(m%60).padStart(2,'0')+'m'};
-const jobs=n=>n+(n===1?' job':' jobs');
-const status=t=>pending[t.id]||t.status;
+const value=(t,k)=>pending[t.id]&&k in pending[t.id]?pending[t.id][k]:t[k];
+const status=t=>value(t,'status');
 
 async function api(path,opt={}){
   const c=new AbortController(), timer=setTimeout(()=>c.abort(),12000);
@@ -154,8 +140,12 @@ function build(){
       const n=document.createElement('div'); n.className='name'; n.textContent=t.name;
       const sub=document.createElement('div'); sub.className='sub'; who.append(n,sub);
       const seg=document.createElement('div'); seg.className='seg'; seg.setAttribute('role','group'); seg.setAttribute('aria-label',t.name+' status');
-      for(const k in LABEL){const b=document.createElement('button'); b.type='button'; b.dataset.s=k; b.textContent=LABEL[k]; b.onclick=()=>setStatus(t.id,k); seg.append(b)}
-      li.append(who,seg); ul.append(li);
+      for(const k in LABEL){const b=document.createElement('button'); b.type='button'; b.dataset.s=k; b.textContent=LABEL[k]; b.onclick=()=>change(t.id,'status',k); seg.append(b)}
+      const sel=document.createElement('select'); sel.setAttribute('aria-label','Who did '+t.name);
+      sel.add(new Option('Who?','')); for(const w of TEAM) sel.add(new Option(w,w));
+      sel.onchange=()=>change(t.id,'worker',sel.value||null);
+      const set=document.createElement('div'); set.className='set'; set.append(sel,seg);
+      li.append(who,set); ul.append(li);
     }
     box.append(h,ul); list.append(box);
   }
@@ -166,7 +156,8 @@ function paint(){
   if(!job||!tasks.length) return;
   let shown=0;
   for(const t of tasks){
-    const s=status(t), li=$('t'+t.id); li.className=s;
+    const s=status(t), w=value(t,'worker')||'', li=$('t'+t.id), sel=li.querySelector('select'); li.className=s;
+    if(sel.value!==w) sel.value=w; sel.className=w?'':'none';
     li.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
     const bits=[];
     if(pending[t.id]) bits.push('saving…');
@@ -184,35 +175,18 @@ function paint(){
   dash();
 }
 
-function figures(){
-  const n=tasks.length, done=tasks.filter(t=>status(t)==='done').length, doing=tasks.filter(t=>status(t)==='doing').length;
-  const start=Date.parse(job.starts_at), due=Date.parse(job.due_at), left=due-now();
-  const frac=Math.min(1,Math.max(0,(now()-start)/(due-start)));
-  const area=tasks.filter(t=>status(t)!=='done').reduce((a,t)=>a+(t.area_m2||0),0);
-  return {n,done,doing,left,due,frac,area,remain:n-done,pct:Math.floor(done/n*100),gap:done-frac*n};
-}
-function verdict(f){
-  if(!f.remain) return ['All jobs done','good'];
-  if(f.left<=0) return ['Past the deadline, '+jobs(f.remain)+' left','bad'];
-  const g=Math.trunc(f.gap);
-  return g>=1?[jobs(g)+' ahead of schedule','good']:g<=-1?[jobs(-g)+' behind schedule','bad']:['On schedule','good'];
-}
 function dash(){
   if(!job||!tasks.length) return;
-  const f=figures(), [v,c]=verdict(f);
-  $('left').textContent=f.left>0?dur(f.left):dur(-f.left);
-  $('dueCap').textContent=f.left>0?'until machines due back, '+clock(f.due):'past the '+clock(f.due)+' return time';
-  $('pct').textContent=f.pct+'%'; $('fill').style.width=f.done/f.n*100+'%';
-  $('mark').hidden=!f.remain; $('mark').style.left=f.frac*100+'%';
-  $('track').setAttribute('aria-label',f.done+' of '+f.n+' jobs done. Target by now: '+Math.round(f.frac*f.n));
-  $('pace').textContent=v; $('pace').className='pace '+c;
-  $('need').textContent=!f.remain?'Time to return the machines.':f.left>0?'Finish one job every '+dur(f.left/f.remain)+' to make it':'';
-  $('nLeft').textContent=f.remain; $('nDoing').textContent=f.doing; $('nArea').textContent=f.area;
+  const n=tasks.length, count=s=>tasks.filter(t=>status(t)===s).length, done=count('done'), doing=count('doing');
+  const due=Date.parse(job.due_at), left=due-now();
+  $('left').textContent=dur(Math.abs(left));
+  $('dueCap').textContent=left>0?'until machines due back, '+clock(due):'past the '+clock(due)+' return time';
+  $('nLeft').textContent=n-done; $('nCap').textContent=(n-done===1?'job':'jobs')+' left of '+n;
   const names=s=>tasks.filter(t=>status(t)===s).map(t=>t.name).join(', ');
-  const lines=['*Bhairavi Enterprise*','Carpet cleaning at Beaconsfield Yoga Centre','Update at '+clock(now()),'',f.done+' of '+f.n+' jobs done ('+f.pct+'%)'];
-  if(f.done) lines.push('','Done: '+names('done'));
-  if(f.doing) lines.push('','In progress: '+names('doing'));
-  if(f.remain-f.doing) lines.push('','Still to do: '+names('todo'));
+  const lines=['*Bhairavi Enterprise*','Carpet cleaning at Beaconsfield Yoga Centre','Update at '+clock(now()),'',done+' of '+n+' jobs done'];
+  if(done) lines.push('','Done: '+names('done'));
+  if(doing) lines.push('','In progress: '+names('doing'));
+  if(n-done-doing) lines.push('','Still to do: '+names('todo'));
   $('send').href='https://wa.me/?text='+encodeURIComponent(lines.join('\n'));
   sync();
 }
@@ -222,18 +196,19 @@ function sync(){
   el.textContent=failed?(p?p+' not saved, retrying':'No connection, retrying'):p?'Saving…':lastOk?'Live, all saved':'Connecting…';
 }
 
-function setStatus(id,s){
-  const t=tasks.find(t=>t.id===id); if(status(t)===s) return;
-  edits++; pending[id]=s; keep(); paint(); flush();
+function change(id,k,v){
+  const t=tasks.find(t=>t.id===id); if(value(t,k)===v) return;
+  edits++; pending[id]={...pending[id],[k]:v}; keep(); paint(); flush();
 }
 async function flush(){
   if(flushing) return; flushing=true;
   try{
     for(const id of Object.keys(pending)){
-      const s=pending[id], rows=await api('tasks?id=eq.'+id,{method:'PATCH',body:JSON.stringify({status:s})});
+      const sent=pending[id], rows=await api('tasks?id=eq.'+id,{method:'PATCH',body:JSON.stringify(sent)});
       if(!rows.length) throw new Error('not saved');
       edits++; tasks=tasks.map(t=>t.id==id?rows[0]:t);
-      if(pending[id]===s) delete pending[id];
+      const rest=Object.fromEntries(Object.entries(pending[id]).filter(([k,v])=>sent[k]!==v));
+      if(Object.keys(rest).length) pending[id]=rest; else delete pending[id];
       keep(); failed=false; lastOk=Date.now(); paint();
     }
   }catch{failed=true; sync()}
@@ -247,6 +222,7 @@ async function pull(){
     if(!t.length||!j.length) throw new Error('empty');
     failed=false; lastOk=Date.now(); 
     if(at===edits){const first=!tasks.length; tasks=t; job=j[0]; if(first){build(); fillTimes()} paint()} else sync();
+    if(Object.keys(pending).length) flush();
   }catch{
     failed=true; sync();
     if(!tasks.length) $('list').firstElementChild.textContent='Can’t reach the job list. Check your signal. This page keeps trying.';
@@ -261,16 +237,16 @@ addEventListener('online',()=>{flush();pull()});
 
 $('filters').onclick=e=>{const b=e.target.closest('button'); if(!b) return; filter=b.dataset.f;
   $('filters').querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b)); paint()};
-function fillTimes(){$('tStart').value=hhmm(job.starts_at); $('tDue').value=hhmm(job.due_at)}
+function fillTimes(){$('tDue').value=hhmm(job.due_at)}
 $('times').onsubmit=async e=>{
   e.preventDefault(); if(!job) return;
-  const day=new Date(job.due_at).toLocaleDateString('en-CA',{timeZone:TZ}), a=$('tStart').value, b=$('tDue').value;
-  if(a>=b){$('msg').textContent='The return time must be after the start time.';return}
+  const day=new Date(job.due_at).toLocaleDateString('en-CA',{timeZone:TZ}), b=$('tDue').value;
+  if(b<=hhmm(job.starts_at)){$('msg').textContent='Choose a time after '+clock(job.starts_at)+'.';return}
   $('msg').textContent='Saving…';
   try{
-    const r=await api('job?id=eq.1',{method:'PATCH',body:JSON.stringify({starts_at:`${day}T${a}:00+08:00`,due_at:`${day}T${b}:00+08:00`})});
-    if(!r.length) throw 0; edits++; job=r[0]; paint(); $('msg').textContent='Times saved for everyone.';
-  }catch{$('msg').textContent='Couldn’t save the times. Check your signal and try again.'}
+    const r=await api('job?id=eq.1',{method:'PATCH',body:JSON.stringify({due_at:`${day}T${b}:00+08:00`})});
+    if(!r.length) throw 0; edits++; job=r[0]; paint(); $('msg').textContent='Return time saved for everyone.';
+  }catch{$('msg').textContent='Couldn’t save the time. Check your signal and try again.'}
 };
 setInterval(dash,15000);
 loop();

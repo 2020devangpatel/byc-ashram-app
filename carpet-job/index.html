@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Change this on every publish. Open pages compare it and reload themselves. -->
-<meta name="build" content="2026-12-23-6">
+<meta name="build" content="2026-12-23-7">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
@@ -67,6 +67,19 @@ label{font-size:14px;color:var(--soft)}
 input{display:block;font-size:17px;color:var(--ink);min-height:48px;padding:0 10px;border:1px solid #b7c4c9;border-radius:8px;background:#fff;margin-top:4px}
 form button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background:var(--ink);color:#fff}
 #msg{flex-basis:100%;margin:0;font-size:15px}
+.qty{display:flex;align-items:center;justify-content:space-between;margin-bottom:10px}
+.step{display:flex;border:1px solid #b7c4c9;border-radius:9px;overflow:hidden}
+.step button{border:0;background:#fff;width:52px;min-height:48px;font-size:22px}
+.step input{width:64px;margin:0;border:0;border-inline:1px solid #b7c4c9;border-radius:0;text-align:center;font-weight:650;-moz-appearance:textfield}
+.step input::-webkit-inner-spin-button{-webkit-appearance:none}
+.sign{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:9px;font-size:14px;color:var(--soft)}
+.sign b{font-weight:400}.signed .sign b{font-weight:650;color:var(--done)}
+.sign button{border:0;border-radius:9px;background:var(--done);color:#fff;font-size:16px;font-weight:650;min-height:48px;padding:0 20px}
+.signed .sign button{background:none;color:var(--ink);font-weight:400;text-decoration:underline;padding:0 8px}
+button:disabled,select:disabled,input:disabled{opacity:.55;cursor:default}
+.intro{margin:18px 0 0}
+.client .set,.client .step button{display:none}
+.client .sign{font-size:16px}
 .load{padding:36px 0;color:var(--soft)}
 </style>
 </head>
@@ -91,6 +104,7 @@ form button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background
 </div></div>
 
 <main class="wrap">
+  <p class="intro" id="intro" hidden>Chinmaya, please check each finished area. Tap “Sign off” to confirm it is completed as per the agreed specs.</p>
   <div id="list"><p class="load">Loading the job list…</p></div>
   <div class="foot">
     <a class="send" id="send" href="https://wa.me/" target="_blank" rel="noopener">Send progress on WhatsApp</a>
@@ -105,10 +119,14 @@ form button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background
 
 <script>
 // The publishable key is meant to be public. Database rules let it read the list and
-// change only a job's status, who did it, and the times, nothing else.
+// change only a job's status, who did it, quantities and the return time. Signing off needs
+// the private key in Chinmaya's own link (#sign=...), which the database checks.
 const API='https://nsmmxuqwmxsjhirskmfb.supabase.co/rest/v1/', KEY='sb_publishable_Ucc5AfcXwwrE3X5CMI3eIg_rTjzSzQ8';
 const TZ='Australia/Perth', $=id=>document.getElementById(id);
 const TEAM=['Devang','Greta','Elisa','Hayden'];
+const SIGN=(location.hash.match(/^#sign=(\w+)$/)||[])[1]||'';
+if(SIGN){document.body.classList.add('client'); $('intro').hidden=false; document.querySelector('.foot').hidden=true; document.querySelector('[data-f=left]').textContent='To sign'; document.querySelector('[data-f=done]').textContent='Signed'}
+let signNote={};
 const LABEL={todo:'To do',doing:'Doing',done:'Done'};
 let tasks=[], job=null, filter='all', lastOk=0, failed=false, flushing=false, edits=0;
 let pending={}; try{pending=JSON.parse(localStorage.getItem('carpet-pending'))||{}}catch{}
@@ -125,7 +143,7 @@ async function api(path,opt={}){
   const c=new AbortController(), timer=setTimeout(()=>c.abort(),12000);
   try{
     const r=await fetch(API+path,{...opt,signal:c.signal,cache:'no-store',headers:{apikey:KEY,'Content-Type':'application/json',Prefer:'return=representation'}});
-    if(!r.ok) throw new Error(r.status);
+    if(!r.ok) throw Object.assign(new Error(r.status),{code:r.status});
     return await r.json();
   }finally{clearTimeout(timer)}
 }
@@ -147,33 +165,67 @@ function build(){
       sel.add(new Option('Who?','')); for(const w of TEAM) sel.add(new Option(w,w));
       sel.onchange=()=>change(t.id,'worker',sel.value||null);
       const set=document.createElement('div'); set.className='set'; set.append(sel,seg);
-      li.append(who,set); ul.append(li);
+      li.append(who);
+      if(t.counted) li.append(stepper(t));
+      li.append(set,signRow(t)); ul.append(li);
     }
     box.append(h,ul); list.append(box);
   }
   const e=document.createElement('p'); e.id='empty'; e.className='load'; e.hidden=true; list.append(e);
 }
 
+function stepper(t){
+  const box=document.createElement('div'); box.className='qty';
+  const step=document.createElement('div'); step.className='step';
+  const inp=document.createElement('input'); inp.type='number'; inp.inputMode='numeric'; inp.min=0; inp.max=999; inp.placeholder='0'; inp.setAttribute('aria-label','Number of '+t.name);
+  const set=n=>{const cur=tasks.find(x=>x.id===t.id); n=n===''?null:Math.min(999,Math.max(0,Math.round(+n)||0)); inp.value=n??''; change(cur.id,'qty',n)};
+  const btn=(label,name,d)=>{const b=document.createElement('button'); b.type='button'; b.textContent=label; b.setAttribute('aria-label',name+' '+t.name); b.onclick=()=>set((value(tasks.find(x=>x.id===t.id),'qty')||0)+d); return b};
+  inp.onchange=()=>set(inp.value);
+  inp.onkeydown=e=>{if(e.key==='Enter') inp.blur()};
+  step.append(btn('−','One fewer',-1),inp,btn('+','One more',1));
+  box.append('How many',step); return box;
+}
+function signRow(t){
+  const d=document.createElement('div'); d.className='sign'; const l=document.createElement('span'), b=document.createElement('b');
+  if(SIGN){const go=document.createElement('button'); go.type='button'; go.onclick=()=>sign(t.id); d.append(b,go)}
+  else{l.textContent='Chinmaya sign-off'; d.append(l,b)}
+  return d;
+}
+async function sign(id){
+  const t=tasks.find(t=>t.id===id), ok=!t.signed_at; signNote[id]='Saving…'; paint();
+  try{
+    const rows=await api('rpc/sign_off',{method:'POST',body:JSON.stringify({p_task:id,p_ok:ok,p_key:SIGN})});
+    if(!rows.length){signNote[id]='This area is no longer marked done'; paint(); return}
+    edits++; tasks=tasks.map(x=>x.id===id?rows[0]:x); delete signNote[id]; failed=false; lastOk=Date.now();
+  }catch(e){signNote[id]=e.code===401||e.code===403?'This sign-off link isn’t valid':'Not saved. Check your signal and tap again'}
+  paint();
+}
+
 function paint(){
   if(!job||!tasks.length) return;
   let shown=0;
   for(const t of tasks){
-    const s=status(t), w=value(t,'worker')||'', li=$('t'+t.id), sel=li.querySelector('select'); li.className=s;
+    const s=status(t), w=value(t,'worker')||'', li=$('t'+t.id), sel=li.querySelector('select'); li.className=s+(t.signed_at?' signed':'');
     if(sel.value!==w) sel.value=w; sel.className=w?'':'none';
-    li.querySelectorAll('button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+    li.querySelectorAll('.seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.s===s));
+    const q=li.querySelector('.step input'); if(q&&document.activeElement!==q) q.value=value(t,'qty')??'';
+    li.querySelectorAll('.seg button,select,.step button,.step input').forEach(e=>e.disabled=!!t.signed_at||(!!SIGN&&e.tagName==='INPUT'));
+    const note=li.querySelector('.sign b'), go=li.querySelector('.sign button');
+    note.textContent=signNote[t.id]||(t.signed_at?'✓ Signed off '+clock(t.signed_at):s==='done'?(SIGN?'Ready for you to check':'waiting'):SIGN?(s==='doing'?'In progress':'Not started'):'after it’s done');
+    if(go){go.hidden=!t.signed_at&&s!=='done'; go.textContent=t.signed_at?'Undo':'Sign off'; go.setAttribute('aria-label',go.textContent+' '+t.name); go.disabled=signNote[t.id]==='Saving…'}
     const bits=[];
     if(pending[t.id]) bits.push('saving…');
     else if(s==='done'&&t.done_at) bits.push('done '+clock(t.done_at));
     else if(s==='doing'&&t.started_at) bits.push('started '+clock(t.started_at));
     li.querySelector('.sub').textContent=bits[0]||(t.area_m2?t.area_m2+' m²':'');
-    li.hidden=filter==='left'?s==='done':filter==='done'?s!=='done':false; if(!li.hidden) shown++;
+    const fin=SIGN?!!t.signed_at:s==='done'; li.hidden=filter==='left'?(SIGN?fin||s!=='done':fin):filter==='done'?!fin:false; if(!li.hidden) shown++;
   }
   document.querySelectorAll('[data-section]').forEach(b=>{
     const all=tasks.filter(t=>t.section===b.dataset.section);
-    b.querySelector('h2 span').textContent=all.filter(t=>status(t)==='done').length+' of '+all.length+' done';
+    b.querySelector('h2 span').textContent=all.filter(t=>SIGN?t.signed_at:status(t)==='done').length+' of '+all.length+(SIGN?' signed':' done');
     b.hidden=!b.querySelector('li:not([hidden])');
   });
-  $('empty').hidden=shown>0; $('empty').textContent=filter==='done'?'Nothing finished yet.':'Everything is done.';
+  $('empty').hidden=shown>0; $('empty').textContent=SIGN?(filter==='done'?'Nothing signed off yet.':'Nothing waiting for you to sign.'):filter==='done'?'Nothing finished yet.':'Everything is done.';
   dash();
 }
 
@@ -184,8 +236,11 @@ function dash(){
   $('left').textContent=dur(Math.abs(left));
   $('dueCap').textContent=left>0?'until machines due back, '+clock(due):'past the '+clock(due)+' return time';
   $('nLeft').textContent=n-done; $('nCap').textContent=(n-done===1?'job':'jobs')+' left of '+n;
-  const names=s=>tasks.filter(t=>status(t)===s).map(t=>t.name).join(', ');
+  const signed=tasks.filter(t=>t.signed_at).length;
+  if(SIGN){$('left').textContent=signed+' of '+n; $('dueCap').textContent='areas signed off'; $('nLeft').textContent=done-signed; $('nCap').textContent='ready to sign'}
+  const names=s=>tasks.filter(t=>status(t)===s).map(t=>t.name+(t.counted&&value(t,'qty')?' ('+value(t,'qty')+')':'')).join(', ');
   const lines=['*Bhairavi Enterprise*','Carpet cleaning at Beaconsfield Yoga Centre','Update at '+clock(now()),'',done+' of '+n+' jobs done'];
+  if(signed) lines.push(signed+' signed off by Chinmaya');
   if(done) lines.push('','Done: '+names('done'));
   if(doing) lines.push('','In progress: '+names('doing'));
   if(n-done-doing) lines.push('','Still to do: '+names('todo'));
@@ -206,7 +261,9 @@ async function flush(){
   if(flushing) return; flushing=true;
   try{
     for(const id of Object.keys(pending)){
-      const sent=pending[id], rows=await api('tasks?id=eq.'+id,{method:'PATCH',body:JSON.stringify(sent)});
+      const sent=pending[id]; let rows;
+      try{rows=await api('tasks?id=eq.'+id,{method:'PATCH',body:JSON.stringify(sent)})}
+      catch(e){if(e.code===400){delete pending[id]; keep(); pull(); continue} throw e} // refused: already signed off
       if(!rows.length) throw new Error('not saved');
       edits++; tasks=tasks.map(t=>t.id==id?rows[0]:t);
       const rest=Object.fromEntries(Object.entries(pending[id]).filter(([k,v])=>sent[k]!==v));
@@ -223,7 +280,7 @@ async function pull(){
     const [t,j]=await Promise.all([api('tasks?select=*&order=id'),api('job?select=*')]);
     if(!t.length||!j.length) throw new Error('empty');
     failed=false; lastOk=Date.now(); 
-    if(at===edits){const first=!tasks.length; tasks=t; job=j[0]; if(first){build(); fillTimes()} paint()} else sync();
+    if(at===edits){const key=a=>a.map(x=>x.id+x.section+x.name+x.counted).join(), first=!tasks.length, fresh=key(t)!==key(tasks); tasks=t; job=j[0]; if(fresh) build(); if(first) fillTimes(); paint()} else sync();
     if(Object.keys(pending).length) flush();
   }catch{
     failed=true; sync();

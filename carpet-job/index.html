@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <!-- Change this on every publish. Open pages compare it and reload themselves. -->
-<meta name="build" content="2026-12-23-5">
+<meta name="build" content="2026-12-23-6">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="robots" content="noindex">
 <meta name="theme-color" content="#ffffff">
@@ -108,7 +108,7 @@ form button{min-height:48px;padding:0 20px;border:0;border-radius:8px;background
 // change only a job's status, who did it, and the times, nothing else.
 const API='https://nsmmxuqwmxsjhirskmfb.supabase.co/rest/v1/', KEY='sb_publishable_Ucc5AfcXwwrE3X5CMI3eIg_rTjzSzQ8';
 const TZ='Australia/Perth', $=id=>document.getElementById(id);
-const TEAM=['Greta','Elisa','Hayden'];
+const TEAM=['Devang','Greta','Elisa','Hayden'];
 const LABEL={todo:'To do',doing:'Doing',done:'Done'};
 let tasks=[], job=null, filter='all', lastOk=0, failed=false, flushing=false, edits=0;
 let pending={}; try{pending=JSON.parse(localStorage.getItem('carpet-pending'))||{}}catch{}
